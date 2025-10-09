@@ -1,0 +1,40 @@
+# Node
+node_modules/
+.npm-cache/
+.pnpm-store/
+.next/
+.out/
+.vercel/
+.turbo/
+coverage/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env/
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Build artifacts
+dist/
+build/
+
+# Docker
+*.log
+.cache/
+
+# Misc
+.tmp/
