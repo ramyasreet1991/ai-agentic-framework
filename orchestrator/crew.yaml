@@ -1,0 +1,108 @@
+version: 1
+project: agentic-app-builder
+
+models:
+  default:
+    provider: openrouter
+    model: openai/gpt-4o-mini
+    base_url: https://openrouter.ai/api/v1
+    api_key: ${OPENROUTER_API_KEY}
+  reasoning:
+    provider: openrouter
+    model: openai/gpt-4.1
+    base_url: https://openrouter.ai/api/v1
+    api_key: ${OPENROUTER_API_KEY}
+
+routing:
+  - when: task in ["strategy", "security", "observability"]
+    use: reasoning
+  - when: otherwise
+    use: default
+
+memory:
+  kind: sqlite
+  path: ./.state/project.db
+
+state_machine:
+  states: [INTAKE, ANALYZE, SCOPE, DESIGN, SCAFFOLD, IMPLEMENT, TEST, PACKAGE, DEPLOY, VERIFY, HANDOVER]
+  start: INTAKE
+  transitions:
+    - from: ANALYZE
+      to: SCOPE
+      condition: risks_below_threshold && requirements_confidence >= 0.7
+    - from: TEST
+      to: PACKAGE
+      condition: unit_pass >= 0.8 && e2e_smoke_green && sast_dast_pass
+
+agents:
+  - id: requirements
+    role: Requirements Agent
+    tools: [search, web, code]
+    output: docs/BRD.md
+  - id: strategy
+    role: Strategy Agent
+    tools: [search, web, code]
+    output: docs/MVP_SCOPE.md
+  - id: design
+    role: Design Agent
+    tools: [v0.dev, web]
+    output: design/
+  - id: scaffold
+    role: Scaffold Agent
+    tools: [code, git]
+    output: apps/, packages/, infra/
+  - id: frontend
+    role: Frontend Agent
+    tools: [code, git]
+    output: apps/web
+  - id: backend
+    role: Backend Agent
+    tools: [code, git]
+    output: apps/api
+  - id: quality
+    role: Quality Agent
+    tools: [code, zap, snyk]
+    output: .github/workflows/ci.yml
+  - id: devops
+    role: DevOps Agent
+    tools: [terraform, github-actions]
+    output: infra/, .github/workflows/
+  - id: security
+    role: Security Agent
+    tools: [snyk, trufflehog]
+    output: docs/THREAT_MODEL.md
+  - id: observability
+    role: Observability Agent
+    tools: [otel, grafana]
+    output: dashboards/
+  - id: docs
+    role: Docs Agent
+    tools: [code]
+    output: docs/
+  - id: release
+    role: Release Manager Agent
+    tools: [github]
+    output: releases/
+  - id: support
+    role: Support Agent
+    tools: [code]
+    output: docs/RUNBOOK.md
+
+inputs:
+  - key: product_vision
+  - key: constraints
+  - key: tech_preferences
+  - key: integration_targets
+  - key: target_persona
+  - key: success_metrics
+  - key: risk_tolerance
+
+guardrails:
+  security: owasp_asvs_l1
+  observability: otel_minimal
+  docs: required
+
+outputs:
+  repo: .
+  api_spec: apps/api/openapi.yaml
+  design: design/

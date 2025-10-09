@@ -1,0 +1,19 @@
+{
+  "name": "agentic-app-builder",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Agentic App Builder monorepo (web + api + orchestrator)",
+  "engines": { "node": ">=20" },
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run -w @web/web build",
+    "dev": "npm run -w @web/web dev",
+    "test": "npm run -w @web/web test",
+    "lint": "npm run -w @web/web lint",
+    "typecheck": "npm run -w @web/web typecheck",
+    "format": "npm run -w @web/web format"
+  }
+}
